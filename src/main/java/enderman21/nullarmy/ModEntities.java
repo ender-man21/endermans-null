@@ -17,6 +17,21 @@ public class ModEntities {
 					.sized(0.6f, 1.95f)
 	);
 
+	/** Страж Purgatory: тот же класс воина, но без владельца и армии; враждебен игрокам. */
+	public static final EntityType<NullWarrior> NULL_GUARD = register(
+			"null_guard",
+			EntityType.Builder.<NullWarrior>of(NullWarrior::new, MobCategory.MONSTER)
+					.sized(0.6f, 1.95f)
+	);
+
+	/** JamatoP, босс Purgatory. */
+	public static final EntityType<NullWarrior> NULL_BOSS = register(
+			"null_boss",
+			EntityType.Builder.<NullWarrior>of(NullWarrior::new, MobCategory.MONSTER)
+					.sized(0.6f, 1.95f)
+					.fireImmune()
+	);
+
 	private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, EndermanSNull.id(name));
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
@@ -24,5 +39,7 @@ public class ModEntities {
 
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(NULL_WARRIOR, NullWarrior.createAttributes());
+		FabricDefaultAttributeRegistry.register(NULL_GUARD, NullWarrior.createGuardAttributes());
+		FabricDefaultAttributeRegistry.register(NULL_BOSS, NullWarrior.createBossAttributes());
 	}
 }

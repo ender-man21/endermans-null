@@ -18,7 +18,6 @@ import net.minecraft.world.entity.player.Player;
  * RAID: всё живое, кроме владельца, своих, игроков, жителей, прирученных животных и стоек для брони.
  */
 public class SeekTargetsGoal extends Goal {
-	private static final double RANGE = enderman21.nullarmy.NullConfig.targetSearchRange;
 
 	private final NullWarrior warrior;
 	private LivingEntity found;
@@ -42,7 +41,7 @@ public class SeekTargetsGoal extends Goal {
 		}
 		cooldown = 15;
 		List<LivingEntity> candidates = warrior.level().getEntitiesOfClass(LivingEntity.class,
-				warrior.getBoundingBox().inflate(RANGE), this::valid);
+				warrior.getBoundingBox().inflate(enderman21.nullarmy.NullConfig.targetSearchRange), this::valid);
 		found = candidates.stream().min(Comparator.comparingDouble(warrior::distanceToSqr)).orElse(null);
 		return found != null;
 	}
@@ -55,7 +54,9 @@ public class SeekTargetsGoal extends Goal {
 			return e instanceof Enemy;
 		}
 		String type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
-		return (enderman21.nullarmy.NullConfig.raidAttacksPlayers || !(e instanceof Player))
+		boolean playersAllowed = enderman21.nullarmy.NullConfig.raidAttacksPlayers
+				|| (warrior.isRebel() && enderman21.nullarmy.NullConfig.rebelsAttackPlayers);
+		return (playersAllowed || !(e instanceof Player))
 				&& !type.equals("villager")
 				&& !type.equals("wandering_trader")
 				&& !(e instanceof ArmorStand)

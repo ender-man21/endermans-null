@@ -30,8 +30,6 @@ import net.minecraft.world.entity.monster.Enemy;
  * Survey: владельцу подсвечиваются враги рядом (подсветку включает клиент, остальные игроки её не видят).
  */
 public final class CommanderSupport {
-	private static final double PROTECT_RANGE = NullConfig.protectRange;
-	private static final double SURVEY_RANGE = NullConfig.surveyRange;
 	private static final int SURVEY_INTERVAL = 10;
 
 	/** Игроки, которым уже отправлен непустой список подсветки (чтобы потом отправить пустой). */
@@ -54,6 +52,11 @@ public final class CommanderSupport {
 			if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 				return true;
 			}
+			// Командир спасает только от убийства игроком или мобом (не от падения, огня, пустоты и т.п.)
+			net.minecraft.world.entity.Entity attacker = source.getEntity();
+			if (!(attacker instanceof net.minecraft.world.entity.player.Player) && !(attacker instanceof net.minecraft.world.entity.Mob)) {
+				return true;
+			}
 			NullWarrior protector = protector(player);
 			if (protector == null || !lethal(player, source, amount)) {
 				return true;
@@ -66,7 +69,7 @@ public final class CommanderSupport {
 
 	private static NullWarrior protector(ServerPlayer player) {
 		List<NullWarrior> found = player.level().getEntitiesOfClass(NullWarrior.class,
-				player.getBoundingBox().inflate(PROTECT_RANGE),
+				player.getBoundingBox().inflate(NullConfig.protectRange),
 				w -> w.isAlive() && w.isCommander()
 						&& w.getCommanderMode() == NullWarrior.CommanderMode.PROTECT
 						&& player.getUUID().equals(w.getOwnerUuid()));
@@ -96,7 +99,13 @@ public final class CommanderSupport {
 				40, 0.5, 1.0, 0.5, 0.3);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
-		NullArmy.vanish(commander, level);
+		// Командир реально погибает (а не исчезает): воскресить его бесплатно нельзя, нужна новая оплата
+		String armyId = commander.getArmyId();
+		if (!armyId.isEmpty()) {
+			CommanderStore.onDeath(armyId, commander.getUUID());
+			ArmyRegistry.remove(armyId, commander.getUUID());
+		}
+		commander.die(level.damageSources().genericKill());
 		player.sendSystemMessage(Component.translatable("message.endermans-null.commander_sacrifice"), true);
 	}
 
@@ -107,8 +116,8 @@ public final class CommanderSupport {
 		Set<UUID> active = new HashSet<>();
 		for (ServerLevel level : server.getAllLevels()) {
 			List<NullWarrior> scouts = new ArrayList<>();
-			for (Entity e : level.getAllEntities()) {
-				if (e instanceof NullWarrior w && w.isAlive() && w.isSurveying() && w.getOwnerUuid() != null) {
+			for (NullWarrior w : WarriorIndex.all()) {
+				if (w.level() == level && w.isSurveying() && w.getOwnerUuid() != null) {
 					scouts.add(w);
 				}
 			}
@@ -119,7 +128,7 @@ public final class CommanderSupport {
 				}
 				List<Integer> ids = new ArrayList<>();
 				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
-						owner.getBoundingBox().inflate(SURVEY_RANGE), e -> isFoe(e, owner))) {
+						owner.getBoundingBox().inflate(NullConfig.surveyRange), e -> isFoe(e, owner))) {
 					ids.add(e.getId());
 				}
 				ServerPlayNetworking.send(owner, new SurveyPayload(ids));

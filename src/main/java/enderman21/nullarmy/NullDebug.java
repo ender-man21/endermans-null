@@ -68,7 +68,7 @@ public final class NullDebug {
 		ids.addAll(loose);
 
 		List<String> lines = new ArrayList<>();
-		lines.add("Null debug: armies " + ids.size() + ", flags " + FlagManager.count()
+		lines.add("Null debug: armies " + ids.size() + ", bases " + BaseManager.count()
 				+ ", warriors without army id " + noId);
 		for (String id : ids) {
 			lines.add(shortId(id) + ": loaded " + loaded.getOrDefault(id, 0)
@@ -101,13 +101,13 @@ public final class NullDebug {
 			}
 		}
 		ArmyCall.clearAll();
-		int flags = FlagManager.clearAll(server);
+		int bases = BaseManager.clearAll(server);
 		ArmyRegistry.clear();
 		ArmyManager.resetState();
 
 		int warriors = all.size();
 		src.sendSuccess(() -> Component.literal("Null reset: removed " + warriors + " loaded warriors, "
-				+ flags + " flags; registry, cooldowns and pending calls cleared. "
+				+ bases + " bases; registry, cooldowns and pending calls cleared. "
 				+ "Warriors in unloaded chunks vanish when they load."), true);
 		return warriors;
 	}

@@ -29,8 +29,7 @@ public class DefendOwnerGoal extends TargetGoal {
 	@Override
 	public boolean canUse() {
 		Player owner = warrior.getOwner();
-		if (owner == null || warrior.getMode() == NullWarrior.Mode.ATTACK
-				|| warrior.getBehavior() == NullWarrior.Behavior.PASSIVE
+		if (owner == null || warrior.getBehavior() == NullWarrior.Behavior.PASSIVE
 				|| warrior.getBehavior() == NullWarrior.Behavior.PACIFIST) {
 			return false;
 		}

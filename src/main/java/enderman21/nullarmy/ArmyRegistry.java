@@ -34,6 +34,12 @@ public final class ArmyRegistry {
 		public boolean commander;
 		/** Режим командира (порядковый номер NullWarrior.CommanderMode), нужен меню, когда он не загружен. */
 		public int commanderMode;
+		/** Подгруппа воина (0 нет), нужна зову, когда воин не загружен. */
+		public int group;
+		/** Звание (порядковый номер NullWarrior.Rank), -1 пока неизвестно; нужно статистике меню, когда воин не загружен. */
+		public int rank = -1;
+		/** Режим воина (порядковый номер NullWarrior.Mode), -1 неизвестно. */
+		public int mode = -1;
 		/** Сколько проверок подряд воина не нашли в загруженном чанке. */
 		public int missed;
 
@@ -110,6 +116,9 @@ public final class ArmyRegistry {
 		Entry entry = new Entry(dimKey(level), warrior.getX(), warrior.getY(), warrior.getZ());
 		entry.commander = warrior.getRank() == NullWarrior.Rank.COMMANDER;
 		entry.commanderMode = warrior.getCommanderMode().ordinal();
+		entry.group = warrior.getGroup();
+		entry.rank = warrior.getRank().ordinal();
+		entry.mode = warrior.getMode().ordinal();
 		data.computeIfAbsent(id, k -> new HashMap<>()).put(warrior.getUUID().toString(), entry);
 		dirty = true;
 	}

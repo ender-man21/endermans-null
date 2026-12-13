@@ -57,6 +57,12 @@ public class FollowOwnerGoal extends Goal {
 		int n = Math.max(1, warrior.getSlotCount());
 		int i = Math.min(warrior.getSlotIndex(), n - 1);
 		double d = warrior.getFollowDistance();
+		if (warrior.getMode() == NullWarrior.Mode.SCATTER) {
+			// «Подсолнух»: точки ровно по площади, соседи не слипаются; формация не учитывается
+			double r = 2.0 + d * 1.5 * Math.sqrt((i + 0.5) / n);
+			double a = i * 2.399963;
+			return center.add(Math.cos(a) * r, 0.0, Math.sin(a) * r);
+		}
 		double yaw = Math.toRadians(owner.getYRot());
 		double fx = -Math.sin(yaw);
 		double fz = Math.cos(yaw);
@@ -107,7 +113,8 @@ public class FollowOwnerGoal extends Goal {
 
 	private boolean following() {
 		NullWarrior.Mode mode = warrior.getMode();
-		return mode == NullWarrior.Mode.FOLLOW || mode == NullWarrior.Mode.CURSOR;
+		return mode == NullWarrior.Mode.FOLLOW || mode == NullWarrior.Mode.CURSOR
+				|| mode == NullWarrior.Mode.CHASE || mode == NullWarrior.Mode.SCATTER;
 	}
 
 	@Override

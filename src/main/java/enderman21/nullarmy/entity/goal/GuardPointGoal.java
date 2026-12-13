@@ -5,9 +5,9 @@ import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 
-/** Режим GUARD («Гулять»): воины бродят вокруг флага (радиус около 8 блоков), издалека возвращаются к нему. */
+/** Режимы GUARD (пост NPC, радиус около 8 блоков) и REST (склад, личный радиус воина 10-30 блоков): бродят вокруг точки и издалека возвращаются к ней. */
 public class GuardPointGoal extends Goal {
-	private static final double WANDER_RADIUS = 8.0;
+	private static final double GUARD_RADIUS = 8.0;
 
 	private final NullWarrior warrior;
 	private final double speed;
@@ -18,19 +18,29 @@ public class GuardPointGoal extends Goal {
 		this.setFlags(EnumSet.of(Goal.Flag.MOVE));
 	}
 
+	private boolean active() {
+		NullWarrior.Mode mode = warrior.getMode();
+		return mode == NullWarrior.Mode.GUARD || mode == NullWarrior.Mode.REST;
+	}
+
+	private double radius() {
+		return warrior.getMode() == NullWarrior.Mode.REST ? warrior.restRadius() : GUARD_RADIUS;
+	}
+
 	@Override
 	public boolean canUse() {
 		BlockPos pos = warrior.getGuardPos();
-		if (warrior.getMode() != NullWarrior.Mode.GUARD || pos == null || !warrior.getNavigation().isDone()) {
+		if (!active() || pos == null || !warrior.getNavigation().isDone()) {
 			return false;
 		}
-		boolean far = pos.distToCenterSqr(warrior.position()) > (WANDER_RADIUS + 2.0) * (WANDER_RADIUS + 2.0);
+		double radius = radius();
+		boolean far = pos.distToCenterSqr(warrior.position()) > (radius + 2.0) * (radius + 2.0);
 		return far || warrior.getRandom().nextInt(50) == 0;
 	}
 
 	@Override
 	public boolean canContinueToUse() {
-		return warrior.getMode() == NullWarrior.Mode.GUARD && !warrior.getNavigation().isDone();
+		return active() && !warrior.getNavigation().isDone();
 	}
 
 	@Override
@@ -39,8 +49,9 @@ public class GuardPointGoal extends Goal {
 		if (pos == null) {
 			return;
 		}
-		double x = pos.getX() + 0.5 + (warrior.getRandom().nextDouble() * 2.0 - 1.0) * WANDER_RADIUS;
-		double z = pos.getZ() + 0.5 + (warrior.getRandom().nextDouble() * 2.0 - 1.0) * WANDER_RADIUS;
+		double radius = radius();
+		double x = pos.getX() + 0.5 + (warrior.getRandom().nextDouble() * 2.0 - 1.0) * radius;
+		double z = pos.getZ() + 0.5 + (warrior.getRandom().nextDouble() * 2.0 - 1.0) * radius;
 		warrior.getNavigation().moveTo(x, pos.getY(), z, speed * 0.8);
 	}
 
