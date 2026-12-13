@@ -12,9 +12,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EntityGlowMixin {
 	@Inject(method = "isCurrentlyGlowing", at = @At("HEAD"), cancellable = true)
 	private void endermansnull$surveyGlow(CallbackInfoReturnable<Boolean> cir) {
+		if (!ClientCommanderState.hasGlowing()) {
+			return;
+		}
 		Entity self = (Entity) (Object) this;
-		if (self.level().isClientSide() && ClientCommanderState.isGlowing(self.getId())) {
-			cir.setReturnValue(true);
+		try {
+			if (self.level().isClientSide() && ClientCommanderState.isGlowing(self.getId())) {
+				cir.setReturnValue(true);
+			}
+		} catch (IllegalStateException ignored) {
+			// У сущностей без назначенного id (например, в рендере спавнера) подсветки нет
 		}
 	}
 }
